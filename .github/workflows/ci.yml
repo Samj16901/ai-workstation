@@ -1,0 +1,134 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    name: Validate Configuration
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Validate Docker Compose
+      run: |
+        docker compose -f stack-dev-alongside.yml config > /dev/null
+        docker compose -f comfy-compose.yml config > /dev/null
+        
+    - name: Validate Traefik Config
+      run: |
+        # Basic YAML validation
+        python -c "import yaml; yaml.safe_load(open('traefik-dynamic.yml'))"
+        
+    - name: HTML Validation
+      uses: Cyb3r-Jak3/html5validator-action@v7.2.0
+      with:
+        root: ./
+        css: true
+        format: gnu
+        
+    - name: Markdown Lint
+      uses: DavidAnson/markdownlint-cli2-action@v13
+      with:
+        globs: '**/*.md'
+        
+  security:
+    runs-on: ubuntu-latest
+    name: Security Scan
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Run Trivy vulnerability scanner
+      uses: aquasecurity/trivy-action@master
+      with:
+        scan-type: 'fs'
+        scan-ref: '.'
+        format: 'sarif'
+        output: 'trivy-results.sarif'
+        
+    - name: Upload Trivy scan results
+      uses: github/codeql-action/upload-sarif@v2
+      with:
+        sarif_file: 'trivy-results.sarif'
+        
+  test-deployment:
+    runs-on: ubuntu-latest
+    name: Test Deployment
+    needs: [validate]
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v3
+      
+    - name: Initialize Docker Swarm
+      run: docker swarm init
+      
+    - name: Create test directories
+      run: |
+        mkdir -p stack-data/{openwebui,qdrant,portainer,n8n,docling}
+        mkdir -p models
+        
+    - name: Deploy Stack (without GPU services)
+      run: |
+        # Deploy only non-GPU services for testing
+        docker stack deploy -c stack-dev-alongside.yml stack-dev
+        
+    - name: Wait for services
+      run: |
+        echo "Waiting for services to start..."
+        sleep 30
+        
+    - name: Check service health
+      run: |
+        docker service ls
+        # Check if critical services are running
+        docker service ps stack-dev_traefik
+        docker service ps stack-dev_open-webui
+        
+    - name: Test navigation page
+      run: |
+        # Wait for Traefik to be ready
+        timeout 60 bash -c 'until curl -f http://localhost:8095; do sleep 2; done'
+        curl -f http://localhost:8095 | grep "AI Workstation"
+        
+    - name: Cleanup
+      if: always()
+      run: |
+        docker stack rm stack-dev
+        docker system prune -f
+        
+  release:
+    runs-on: ubuntu-latest
+    name: Create Release
+    needs: [validate, security, test-deployment]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+        
+    - name: Generate changelog
+      id: changelog
+      run: |
+        # Simple changelog generation
+        echo "## Changes" > CHANGELOG.md
+        git log --pretty=format:"- %s" $(git describe --tags --abbrev=0)..HEAD >> CHANGELOG.md
+        
+    - name: Create Release
+      uses: actions/create-release@v1
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      with:
+        tag_name: v${{ github.run_number }}
+        release_name: Release v${{ github.run_number }}
+        body_path: CHANGELOG.md
+        draft: false
+        prerelease: false

@@ -1,0 +1,13 @@
+http:
+  routers:
+    comfyui:
+      rule: "PathPrefix(`/`)"
+      entrypoints:
+        - "comfyui"
+      service: "comfyui"
+
+  services:
+    comfyui:
+      loadBalancer:
+        servers:
+          - url: "http://host.docker.internal:18188"

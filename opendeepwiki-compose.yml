@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  opendeepwiki:
+    image: registry.cn-hangzhou.aliyuncs.com/open-ai-wiki/koala-wiki:latest
+    container_name: opendeepwiki
+    restart: unless-stopped
+    ports:
+      - "8090:8090"
+    environment:
+      # Database Configuration
+      - ConnectionStrings__DefaultConnection=Data Source=/app/data/wiki.db
+      
+      # AI Configuration
+      - CHAT_MODEL=llama3.2:3b
+      - CHAT_API_KEY=ollama
+      - CHAT_ENDPOINT=http://ollama:11434/v1
+      
+      # Repository Configuration
+      - KOALAWIKI_REPOSITORIES=/repositories
+      - TASK_MAX_SIZE_PER_USER=5
+      
+      # OpenDeepWiki Specific Settings
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ASPNETCORE_URLS=http://+:8090
+      
+      # Integration with your stack
+      - RAG_INTEGRATION_URL=http://open-webui:8080
+      - VECTOR_DB_URL=http://qdrant:6333
+      
+    volumes:
+      - ./opendeepwiki-data:/app/data
+      - ./repositories:/repositories
+      - ./models:/app/models
+    networks:
+      - proxy
+    depends_on:
+      - ollama
+    deploy:
+      labels:
+        - "traefik.enable=true"
+        - "traefik.docker.network=stack-dev_proxy"
+        - "traefik.http.routers.opendeepwiki.rule=PathPrefix(`/`)"
+        - "traefik.http.routers.opendeepwiki.entrypoints=opendeepwiki"
+        - "traefik.http.services.opendeepwiki.loadbalancer.server.port=8090"
+
+networks:
+  proxy:
+    external: true
+    name: stack-dev_proxy

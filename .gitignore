@@ -1,0 +1,47 @@
+# Environment Configuration
+.env
+
+# Docker Data Volumes
+stack-data/
+comfyui-data/
+models/
+
+# Logs and Temporary Files
+*.log
+logs/
+tmp/
+
+# IDE and Editor Files
+.vscode/settings.json
+.idea/
+*.swp
+*.swo
+*~
+
+# OS Generated Files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Docker Build Context
+.dockerignore
+
+# Sensitive Configuration
+docker-compose.override.yml
+traefik-custom.yml
+
+# Model Files (Large)
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+*.bin
+
+# Output Files
+output/
+generated/
+temp/

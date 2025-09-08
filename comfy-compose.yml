@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  comfyui:
+    build:
+      context: .
+      dockerfile: Dockerfile.comfyui
+    container_name: comfyui
+    restart: unless-stopped
+    ports:
+      - "18188:8188"
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=0
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+    volumes:
+      - ./comfyui-data/models:/app/models
+      - ./comfyui-data/output:/app/output
+      - ./comfyui-data/input:/app/input
+      - ./comfyui-data/user:/app/user
+      - ./comfyui-data/custom_nodes:/app/custom_nodes
+    networks:
+      - stack-dev_proxy
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ['0']
+              capabilities: [gpu]
+
+networks:
+  stack-dev_proxy:
+    external: true

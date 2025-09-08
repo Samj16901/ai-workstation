@@ -1,0 +1,110 @@
+version: '3.8'
+
+# Complete AI Workstation with OpenDeepWiki Integration
+# This file demonstrates how to deploy all services together
+
+services:
+  # Core Infrastructure
+  traefik:
+    image: traefik:v2.11
+    command:
+      - "--api.dashboard=true"
+      - "--providers.docker=true"
+      - "--providers.docker.swarmmode=true"
+      - "--providers.file.filename=/dynamic.yml"
+      - "--providers.file.watch=true"
+      - "--entrypoints.web.address=:8000"
+      - "--entrypoints.websecure.address=:8001"
+      - "--entrypoints.portainer.address=:8002"
+      - "--entrypoints.qdrant.address=:8003"
+      - "--entrypoints.comfyui.address=:8004"
+      - "--entrypoints.n8n.address=:8005"
+      - "--entrypoints.docling.address=:8006"
+      - "--entrypoints.nav.address=:8007"
+      - "--entrypoints.opendeepwiki.address=:8008"
+      - "--log.level=INFO"
+    ports:
+      - "8081:8000"   # Main entry (Open WebUI)
+      - "8082:8001"   # Dozzle
+      - "8083:8002"   # Portainer  
+      - "8084:8003"   # Qdrant
+      - "8085:8004"   # ComfyUI
+      - "8086:8005"   # n8n
+      - "8087:8006"   # Docling
+      - "8095:8007"   # Navigation
+      - "8090:8008"   # OpenDeepWiki
+      - "8091:8080"   # Traefik Dashboard
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./traefik-dynamic.yml:/dynamic.yml:ro
+    networks:
+      - proxy
+
+  # AI Knowledge Services
+  opendeepwiki:
+    image: registry.cn-hangzhou.aliyuncs.com/open-ai-wiki/koala-wiki:latest
+    environment:
+      # Core Configuration
+      - KOALAWIKI_REPOSITORIES=/repositories
+      - TASK_MAX_SIZE_PER_USER=5
+      
+      # AI Integration
+      - CHAT_MODEL=llama3.2:3b
+      - CHAT_API_KEY=ollama
+      - CHAT_ENDPOINT=http://ollama:11434/v1
+      - ANALYSIS_MODEL=llama3.2:3b
+      
+      # Database
+      - ConnectionStrings__DefaultConnection=Data Source=/app/data/wiki.db
+      
+      # Server Configuration
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ASPNETCORE_URLS=http://+:8090
+      
+      # Integration URLs
+      - RAG_INTEGRATION_URL=http://open-webui:8080
+      - VECTOR_DB_URL=http://qdrant:6333
+      
+    volumes:
+      - ./opendeepwiki-data:/app/data
+      - ./repositories:/repositories
+      - ./models:/app/models
+    networks:
+      - proxy
+    depends_on:
+      - ollama
+    deploy:
+      labels:
+        - "traefik.enable=true"
+        - "traefik.docker.network=stack-dev_proxy"
+        - "traefik.http.routers.opendeepwiki.rule=PathPrefix(`/`)"
+        - "traefik.http.routers.opendeepwiki.entrypoints=opendeepwiki"
+        - "traefik.http.services.opendeepwiki.loadbalancer.server.port=8090"
+
+  # Navigation Service
+  navigation:
+    image: nginx:alpine
+    volumes:
+      - ./navigation.html:/usr/share/nginx/html/index.html:ro
+    networks:
+      - proxy
+    deploy:
+      labels:
+        - "traefik.enable=true"
+        - "traefik.docker.network=stack-dev_proxy"
+        - "traefik.http.routers.navigation.rule=PathPrefix(`/`)"
+        - "traefik.http.routers.navigation.entrypoints=nav"
+        - "traefik.http.services.navigation.loadbalancer.server.port=80"
+
+  # GPU Services (managed separately)
+  # ComfyUI runs via comfy-compose.yml for GPU access
+
+networks:
+  proxy:
+    driver: overlay
+    attachable: true
+
+volumes:
+  opendeepwiki-data:
+  repositories:
+  models:

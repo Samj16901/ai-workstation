@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Workstation Navigation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .service-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            text-decoration: none;
+            color: #333;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .service-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+        }
+
+        .service-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .service-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #2d3748;
+        }
+
+        .service-description {
+            font-size: 0.95rem;
+            color: #666;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+
+        .service-port {
+            background: #e2e8f0;
+            color: #4a5568;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .status-indicator {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #48bb78;
+            box-shadow: 0 0 10px rgba(72, 187, 120, 0.3);
+        }
+
+        .primary-service {
+            border-left: 4px solid #4299e1;
+        }
+
+        .gpu-service {
+            border-left: 4px solid #ed8936;
+        }
+
+        .utility-service {
+            border-left: 4px solid #9f7aea;
+        }
+
+        .knowledge-service {
+            border-left: 4px solid #38b2ac;
+        }
+
+        .footer {
+            text-align: center;
+            color: white;
+            opacity: 0.8;
+            margin-top: 40px;
+        }
+
+        @media (max-width: 768px) {
+            .services-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .service-card {
+                padding: 20px;
+            }
+        }
+
+        .quick-actions {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .quick-actions h3 {
+            color: white;
+            margin-bottom: 15px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .action-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .integration-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: #48bb78;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 AI Workstation</h1>
+            <p>Your comprehensive AI development environment with code intelligence</p>
+        </div>
+
+        <div class="quick-actions">
+            <h3>🔧 Quick Actions</h3>
+            <div class="action-buttons">
+                <a href="javascript:checkAllServices()" class="action-btn">📊 Check All Services</a>
+                <a href="javascript:copyIP()" class="action-btn">📋 Copy Base IP</a>
+                <a href="javascript:openAll()" class="action-btn">🚀 Open All Services</a>
+                <a href="javascript:openKnowledge()" class="action-btn">🧠 Knowledge Services</a>
+            </div>
+        </div>
+
+        <div class="services-grid">
+            <!-- Primary AI Services -->
+            <a href="http://localhost:8081" class="service-card primary-service" data-port="8081">
+                <div class="status-indicator"></div>
+                <span class="service-icon">💬</span>
+                <div class="service-title">Open WebUI</div>
+                <div class="service-description">
+                    Main chat interface with RAG capabilities, document upload, and LLM interactions
+                </div>
+                <span class="service-port">Port 8081</span>
+            </a>
+
+            <a href="http://localhost:8090" class="service-card knowledge-service" data-port="8090">
+                <div class="status-indicator"></div>
+                <div class="integration-badge">NEW</div>
+                <span class="service-icon">📚</span>
+                <div class="service-title">OpenDeepWiki</div>
+                <div class="service-description">
+                    AI-driven code knowledge base for repository analysis, documentation generation, and code understanding
+                </div>
+                <span class="service-port">Port 8090</span>
+            </a>
+
+            <a href="http://localhost:8085" class="service-card gpu-service" data-port="8085">
+                <div class="status-indicator"></div>
+                <span class="service-icon">🎨</span>
+                <div class="service-title">ComfyUI</div>
+                <div class="service-description">
+                    Stable Diffusion image generation with node-based workflows (GPU-accelerated)
+                </div>
+                <span class="service-port">Port 8085</span>
+            </a>
+
+            <!-- Core AI Services -->
+            <a href="http://localhost:8084" class="service-card primary-service" data-port="8084">
+                <div class="status-indicator"></div>
+                <span class="service-icon">🗄️</span>
+                <div class="service-title">Qdrant</div>
+                <div class="service-description">
+                    Vector database for RAG document storage and semantic search
+                </div>
+                <span class="service-port">Port 8084</span>
+            </a>
+
+            <a href="http://localhost:8087" class="service-card primary-service" data-port="8087">
+                <div class="status-indicator"></div>
+                <span class="service-icon">📄</span>
+                <div class="service-title">Docling</div>
+                <div class="service-description">
+                    Advanced document processing engine for PDF and document extraction
+                </div>
+                <span class="service-port">Port 8087</span>
+            </a>
+
+            <!-- Automation & Workflow -->
+            <a href="http://localhost:8086" class="service-card utility-service" data-port="8086">
+                <div class="status-indicator"></div>
+                <span class="service-icon">⚡</span>
+                <div class="service-title">n8n</div>
+                <div class="service-description">
+                    Workflow automation platform for connecting AI services and external APIs
+                </div>
+                <span class="service-port">Port 8086</span>
+            </a>
+
+            <!-- Management Tools -->
+            <a href="http://localhost:8083" class="service-card utility-service" data-port="8083">
+                <div class="status-indicator"></div>
+                <span class="service-icon">🐳</span>
+                <div class="service-title">Portainer</div>
+                <div class="service-description">
+                    Docker container management interface for monitoring and control
+                </div>
+                <span class="service-port">Port 8083</span>
+            </a>
+
+            <a href="http://localhost:8082" class="service-card utility-service" data-port="8082">
+                <div class="status-indicator"></div>
+                <span class="service-icon">📋</span>
+                <div class="service-title">Dozzle</div>
+                <div class="service-description">
+                    Real-time container logs viewer for debugging and monitoring
+                </div>
+                <span class="service-port">Port 8082</span>
+            </a>
+
+            <a href="http://localhost:8091" class="service-card utility-service" data-port="8091">
+                <div class="status-indicator"></div>
+                <span class="service-icon">🌐</span>
+                <div class="service-title">Traefik Dashboard</div>
+                <div class="service-description">
+                    Reverse proxy dashboard showing routing and service health
+                </div>
+                <span class="service-port">Port 8091</span>
+            </a>
+        </div>
+
+        <div class="footer">
+            <p>🚀 Hybrid Architecture: Docker Swarm + GPU Compose + Code Intelligence | 🔧 Traefik Routing</p>
+        </div>
+    </div>
+
+    <script>
+        // Update URLs based on current hostname
+        function updateURLs() {
+            const hostname = window.location.hostname;
+            const cards = document.querySelectorAll('.service-card');
+
+            cards.forEach(card => {
+                const port = card.dataset.port;
+                const newURL = `http://${hostname}:${port}`;
+                card.href = newURL;
+            });
+        }
+
+        // Check service status
+        async function checkService(port) {
+            try {
+                const hostname = window.location.hostname;
+                const response = await fetch(`http://${hostname}:${port}`, {
+                    mode: 'no-cors',
+                    timeout: 5000
+                });
+                return true;
+            } catch (error) {
+                return false;
+            }
+        }
+
+        // Check all services
+        async function checkAllServices() {
+            const cards = document.querySelectorAll('.service-card');
+            const results = [];
+
+            for (const card of cards) {
+                const port = card.dataset.port;
+                const indicator = card.querySelector('.status-indicator');
+                const title = card.querySelector('.service-title').textContent;
+
+                indicator.style.background = '#ffd700'; // Yellow for checking
+
+                const isOnline = await checkService(port);
+                indicator.style.background = isOnline ? '#48bb78' : '#f56565';
+
+                results.push(`${title}: ${isOnline ? '✅ Online' : '❌ Offline'}`);
+            }
+
+            alert('Service Status:\\n\\n' + results.join('\\n'));
+        }
+
+        // Copy current IP for mobile access
+        function copyIP() {
+            const hostname = window.location.hostname;
+            navigator.clipboard.writeText(hostname).then(() => {
+                alert(`IP Address copied: ${hostname}\\n\\nUse this on your phone with the port numbers shown on each card.`);
+            });
+        }
+
+        // Open all primary services
+        function openAll() {
+            const primaryPorts = ['8081', '8085', '8084', '8086', '8090'];
+            const hostname = window.location.hostname;
+
+            primaryPorts.forEach(port => {
+                window.open(`http://${hostname}:${port}`, '_blank');
+            });
+        }
+
+        // Open knowledge services
+        function openKnowledge() {
+            const knowledgePorts = ['8081', '8090', '8084', '8087'];
+            const hostname = window.location.hostname;
+
+            knowledgePorts.forEach(port => {
+                window.open(`http://${hostname}:${port}`, '_blank');
+            });
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            updateURLs();
+
+            // Auto-refresh status indicators every 30 seconds
+            setInterval(() => {
+                document.querySelectorAll('.service-card').forEach(async (card) => {
+                    const port = card.dataset.port;
+                    const indicator = card.querySelector('.status-indicator');
+                    const isOnline = await checkService(port);
+                    indicator.style.background = isOnline ? '#48bb78' : '#f56565';
+                });
+            }, 30000);
+        });
+    </script>
+</body>
+</html>
