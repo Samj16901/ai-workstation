@@ -31,7 +31,7 @@ services:
       - "8085:8004"   # ComfyUI
       - "8086:8005"   # n8n
       - "8087:8006"   # Docling
-      - "8095:8007"   # Navigation
+      - "8095:8007"   # Homepage (entrypoint nav -> homepage:3000)
       - "8090:8008"   # OpenDeepWiki
       - "8091:8080"   # Traefik Dashboard
     volumes:
@@ -71,8 +71,8 @@ services:
       - ./models:/app/models
     networks:
       - proxy
-    depends_on:
-      - ollama
+    # ollama is not defined in this file. Swarm does not honor depends_on,
+    # and `docker compose config` rejects a dependency on a missing service.
     deploy:
       labels:
         - "traefik.enable=true"
@@ -81,20 +81,44 @@ services:
         - "traefik.http.routers.opendeepwiki.entrypoints=opendeepwiki"
         - "traefik.http.services.opendeepwiki.loadbalancer.server.port=8090"
 
-  # Navigation Service
-  navigation:
-    image: nginx:alpine
+  # Homepage dashboard (replaces the static navigation page).
+  # External 8095 is still Traefik entrypoint `nav` (:8007). Homepage listens on 3000.
+  # Docker socket is not mounted. Kube disables Docker integration as well.
+  homepage:
+    image: ghcr.io/gethomepage/homepage:v2.10.0
+    environment:
+      # Host header must match exactly, including the published port.
+      # The image always allows localhost:3000, 127.0.0.1:3000, and [::1]:3000.
+      # Add a LAN bookmark host (for example 192.168.1.20:8095) or set *
+      # on a trusted network. No spaces.
+      - "HOMEPAGE_ALLOWED_HOSTS=${HOMEPAGE_ALLOWED_HOSTS:-localhost:8095,127.0.0.1:8095,[::1]:8095}"
+      # Config is read-only; do not write logs into the mounted directory.
+      - LOG_TARGETS=stdout
     volumes:
-      - ./navigation.html:/usr/share/nginx/html/index.html:ro
+      - ./homepage:/app/config:ro
     networks:
       - proxy
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "-Y", "off", "http://127.0.0.1:3000/api/healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
     deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 512M
+        reservations:
+          cpus: "0.05"
+          memory: 128M
       labels:
         - "traefik.enable=true"
         - "traefik.docker.network=stack-dev_proxy"
-        - "traefik.http.routers.navigation.rule=PathPrefix(`/`)"
-        - "traefik.http.routers.navigation.entrypoints=nav"
-        - "traefik.http.services.navigation.loadbalancer.server.port=80"
+        - "traefik.http.routers.homepage.rule=PathPrefix(`/`)"
+        - "traefik.http.routers.homepage.entrypoints=nav"
+        - "traefik.http.routers.homepage.service=homepage"
+        - "traefik.http.services.homepage.loadbalancer.server.port=3000"
 
   # GPU Services (managed separately)
   # ComfyUI runs via comfy-compose.yml for GPU access

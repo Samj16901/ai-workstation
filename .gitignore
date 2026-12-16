@@ -10,6 +10,7 @@ models/
 *.log
 logs/
 tmp/
+homepage/logs/
 
 # IDE and Editor Files
 .vscode/settings.json

@@ -1,0 +1,7 @@
+---
+# Kube's widgets.yaml also enables Kubernetes cluster and resource widgets.
+# Those need kubernetes.yaml mode: cluster. This stack is Compose/Swarm and
+# sets mode: disabled, and it does not mount the Docker socket.
+- search:
+    provider: google
+    target: _blank

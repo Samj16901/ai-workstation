@@ -24,7 +24,7 @@ docker compose -f opendeepwiki-compose.yml up -d
 ### 2. Access the Interface
 
 - **Web Interface**: http://localhost:8090
-- **From Mobile**: http://YOUR_IP:8090 (via navigation hub)
+- **From Mobile**: http://YOUR_IP:8090 (also linked from Homepage on port 8095)
 
 ### 3. Configure AI Integration
 
@@ -194,15 +194,13 @@ environment:
   - ConnectionStrings__DefaultConnection=Server=mysql;Database=opendeepwiki;Uid=user;Pwd=pass;
 ```
 
-## Integration with Navigation Hub
+## Integration with Homepage
 
-OpenDeepWiki is automatically included in your mobile navigation interface:
+OpenDeepWiki is in the Knowledge group on the Homepage dashboard (port 8095):
 
-- **Visual Status**: Real-time health indicators
-- **Quick Access**: Direct links from navigation hub
-- **Mobile Optimized**: Responsive interface for mobile devices
-
-Access via the "🧠 Knowledge Services" quick action button!
+- **Quick Access**: Direct link from the dashboard
+- **Same description**: The card text matches the previous navigation page
+- **URL**: `http://localhost:8090` in `homepage/services.yaml`
 
 ## Next Steps
 

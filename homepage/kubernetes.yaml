@@ -1,0 +1,4 @@
+---
+# Kube uses mode: cluster. This workstation is Docker Compose/Swarm.
+# "disabled" skips the Kubernetes API (same result as an unknown mode).
+mode: disabled

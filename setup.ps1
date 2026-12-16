@@ -31,7 +31,7 @@ foreach ($dir in $directories) {
 
 # Deploy the main stack
 Write-Host "Deploying Docker Swarm stack..." -ForegroundColor Green
-docker stack deploy -c stack-dev-alongside.yml stack-dev
+docker stack deploy -c stack-complete-with-opendeepwiki.yml stack-dev
 
 # Wait for services to start
 Write-Host "Waiting for services to initialize..." -ForegroundColor Yellow
@@ -52,7 +52,7 @@ docker compose -f comfy-compose.yml ps
 docker compose -f opendeepwiki-compose.yml ps
 
 Write-Host "`nSetup Complete! 🚀" -ForegroundColor Green
-Write-Host "Navigation Hub: http://localhost:8095" -ForegroundColor Cyan
+Write-Host "Homepage: http://localhost:8095" -ForegroundColor Cyan
 Write-Host "Open WebUI: http://localhost:8081" -ForegroundColor Cyan
 Write-Host "ComfyUI: http://localhost:8085" -ForegroundColor Cyan
 Write-Host "OpenDeepWiki: http://localhost:8090" -ForegroundColor Cyan

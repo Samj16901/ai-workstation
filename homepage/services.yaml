@@ -1,0 +1,52 @@
+---
+# Links migrated from legacy/navigation.html. Names, descriptions, categories,
+# and localhost ports match that page. Groups follow Homepage's list layout
+# (the same convention as Kube's services.yaml).
+- Primary:
+    - Open WebUI:
+        icon: mdi-chat
+        href: http://localhost:8081
+        description: Main chat interface with RAG capabilities, document upload, and LLM interactions
+
+    - Qdrant:
+        icon: mdi-database-search
+        href: http://localhost:8084
+        description: Vector database for RAG document storage and semantic search
+
+    - Docling:
+        icon: mdi-file-document-outline
+        href: http://localhost:8087
+        description: Advanced document processing engine for PDF and document extraction
+
+- Knowledge:
+    - OpenDeepWiki:
+        icon: mdi-book-open-page-variant
+        href: http://localhost:8090
+        description: AI-driven code knowledge base for repository analysis, documentation generation, and code understanding
+
+- GPU:
+    - ComfyUI:
+        icon: mdi-palette
+        href: http://localhost:8085
+        description: Stable Diffusion image generation with node-based workflows (GPU-accelerated)
+
+- Utility:
+    - n8n:
+        icon: mdi-workflow
+        href: http://localhost:8086
+        description: Workflow automation platform for connecting AI services and external APIs
+
+    - Portainer:
+        icon: mdi-docker
+        href: http://localhost:8083
+        description: Docker container management interface for monitoring and control
+
+    - Dozzle:
+        icon: mdi-text-box-outline
+        href: http://localhost:8082
+        description: Real-time container logs viewer for debugging and monitoring
+
+    - Traefik Dashboard:
+        icon: mdi-swap-horizontal
+        href: http://localhost:8091
+        description: Reverse proxy dashboard showing routing and service health
