@@ -1,0 +1,3 @@
+---
+# Proxmox is not part of this stack. Present so Homepage does not copy
+# its skeleton (which contains a placeholder token) into the config directory.

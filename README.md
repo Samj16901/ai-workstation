@@ -1,6 +1,6 @@
 # AI Workstation - Hybrid Docker Architecture
 
-A comprehensive AI development environment combining Docker Swarm and GPU-accelerated services with mobile-responsive navigation.
+A comprehensive AI development environment combining Docker Swarm and GPU-accelerated services with a [Homepage](https://gethomepage.dev/) dashboard.
 
 ## 🚀 Quick Start
 
@@ -13,19 +13,19 @@ cd ai-workstation
 docker swarm init
 
 # Deploy the stack
-docker stack deploy -c stack-dev-alongside.yml stack-dev
+docker stack deploy -c stack-complete-with-opendeepwiki.yml stack-dev
 
 # Start ComfyUI (GPU service)
 docker compose -f comfy-compose.yml up -d
 
-# Access the navigation page
+# Open the Homepage dashboard
 open http://localhost:8095
 ```
 
 ## 📱 Mobile Access
 
 Access all services from your mobile device using your local IP:
-- **Navigation Hub**: `http://YOUR_LOCAL_IP:8095`
+- **Homepage**: `http://YOUR_LOCAL_IP:8095`
 - **Open WebUI**: `http://YOUR_LOCAL_IP:8081`
 - **ComfyUI**: `http://YOUR_LOCAL_IP:8085`
 
@@ -48,7 +48,7 @@ Access all services from your mobile device using your local IP:
 | n8n | 8086 | Workflow automation | Swarm |
 | Docling | 8087 | Document processing | Swarm |
 | OpenDeepWiki | 8090 | Code knowledge base | Compose |
-| Navigation | 8095 | Mobile hub | Swarm |
+| Homepage | 8095 | Service dashboard | Swarm |
 | Traefik | 8091 | Proxy dashboard | Swarm |
 
 ## 🔧 Configuration
@@ -60,14 +60,14 @@ The stack uses comprehensive environment variable configuration:
 - **RAG Configuration**: Embedding models, chunk sizes, retrieval settings
 - **Vector Database**: Qdrant integration with multitenancy
 - **Model Management**: Ollama with automatic model downloads
-- **Mobile Optimization**: Responsive navigation interface
+- **Homepage**: Dark slate dashboard (`homepage/*.yaml`)
 
 ### Key Features
 
 - ✅ **RAG Pipeline**: Complete document upload and retrieval system
 - ✅ **Vector Embeddings**: mxbai-embed-large for superior performance
 - ✅ **GPU Acceleration**: ComfyUI with RTX 4080 support
-- ✅ **Mobile Interface**: iPhone-optimized navigation
+- ✅ **Homepage Dashboard**: Dark slate links for every service
 - ✅ **Workflow Automation**: n8n with pre-configured integrations
 - ✅ **Container Management**: Portainer and Dozzle monitoring
 - ✅ **Document Processing**: Docling for advanced PDF extraction
@@ -97,7 +97,7 @@ The stack uses comprehensive environment variable configuration:
 
 3. **Deploy main stack**
    ```bash
-   docker stack deploy -c stack-dev-alongside.yml stack-dev
+   docker stack deploy -c stack-complete-with-opendeepwiki.yml stack-dev
    ```
 
 4. **Start GPU services**
@@ -118,21 +118,25 @@ The stack uses comprehensive environment variable configuration:
 - **Dozzle**: Real-time logs at port 8082
 - **Traefik Dashboard**: Routing status at port 8091
 
-### Mobile Dashboard
-The navigation interface at port 8095 provides:
-- Service status indicators
-- Quick access to all components
-- Mobile-optimized touch interface
-- Automatic IP address detection
+### Homepage
+The dashboard at port 8095 is [Homepage](https://gethomepage.dev/) `v2.10.0` (the same app as the Kube stack). It replaces the static navigation page. Configuration is in `homepage/`:
+
+- `services.yaml` — every previous service link, in Primary, Knowledge, GPU, and Utility groups
+- `settings.yaml` — title, dark slate theme, layout
+- `bookmarks.yaml` — documentation links
+- `widgets.yaml` — web search
+- `docker.yaml` and `kubernetes.yaml` — both disabled (no Docker socket; this stack is not Kubernetes)
+
+`http://localhost:8095` stays the bookmark. A phone bookmark to a LAN IP needs that `IP:8095` added to `HOMEPAGE_ALLOWED_HOSTS`, or `*` on a trusted network. See [docs/deployment.md](docs/deployment.md).
 
 ## 🛠️ Development
 
 ### Adding New Services
 
-1. Add service definition to `stack-dev-alongside.yml`
+1. Add service definition to `stack-complete-with-opendeepwiki.yml`
 2. Configure Traefik entrypoint and routing
-3. Update navigation.html with new service card
-4. Test mobile responsiveness
+3. Add the service to `homepage/services.yaml` (and `settings.yaml` layout if it needs a new group)
+4. Redeploy the stack so Homepage reloads the config mount
 
 ### GPU Service Integration
 
@@ -141,18 +145,11 @@ GPU services use separate Docker Compose:
 2. Configure in `traefik-dynamic.yml`
 3. Ensure network connectivity
 
-## 📱 Mobile Optimization
+## 📱 Mobile Access
 
-### Features
-- **Responsive Design**: Optimized for iPhone and Android
-- **Service Status**: Real-time health checking
-- **Quick Actions**: Batch operations and shortcuts
-- **Touch Interface**: Large touch targets and smooth animations
+Homepage is responsive. Bookmark `http://YOUR_IP:8095` and, if you want, use "Add to Home Screen".
 
-### Access Methods
-- Bookmark `http://YOUR_IP:8095` on mobile
-- Use "Add to Home Screen" for app-like experience
-- All service links automatically adapt to network IP
+Service links in `homepage/services.yaml` are `http://localhost:<port>`. On a phone, either open each service as `http://YOUR_IP:<port>` or replace `localhost` in that file with your LAN IP. Also add `YOUR_IP:8095` to `HOMEPAGE_ALLOWED_HOSTS` before the phone can load the dashboard. Details are in [docs/mobile-guide.md](docs/mobile-guide.md).
 
 ## 🔐 Security Considerations
 
@@ -163,6 +160,7 @@ GPU services use separate Docker Compose:
 
 ## 📚 Documentation
 
+- [Homepage](https://gethomepage.dev/)
 - [Docker Swarm Documentation](https://docs.docker.com/engine/swarm/)
 - [Traefik Configuration](https://doc.traefik.io/traefik/)
 - [Open WebUI Setup](https://docs.openwebui.com/)

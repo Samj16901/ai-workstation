@@ -1,0 +1,21 @@
+---
+- Documentation:
+    - Docker Swarm:
+        - icon: mdi-docker
+          href: https://docs.docker.com/engine/swarm/
+
+    - Traefik:
+        - icon: mdi-swap-horizontal
+          href: https://doc.traefik.io/traefik/
+
+    - Open WebUI Docs:
+        - icon: mdi-file-document
+          href: https://docs.openwebui.com/
+
+    - ComfyUI:
+        - icon: mdi-palette
+          href: https://github.com/comfyanonymous/ComfyUI
+
+    - Homepage:
+        - icon: mdi-home
+          href: https://gethomepage.dev/

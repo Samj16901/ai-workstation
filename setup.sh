@@ -38,7 +38,7 @@ done
 
 # Deploy the main stack
 echo "🐳 Deploying Docker Swarm stack..."
-docker stack deploy -c stack-dev-alongside.yml stack-dev
+docker stack deploy -c stack-complete-with-opendeepwiki.yml stack-dev
 
 # Wait for services to start
 echo "⏳ Waiting for services to initialize..."
@@ -61,7 +61,7 @@ docker compose -f opendeepwiki-compose.yml ps
 
 echo ""
 echo "🎉 Setup Complete!"
-echo "📱 Navigation Hub: http://localhost:8095"
+echo "🏠 Homepage: http://localhost:8095"
 echo "💬 Open WebUI: http://localhost:8081"
 echo "🎨 ComfyUI: http://localhost:8085"
 echo "📚 OpenDeepWiki: http://localhost:8090"

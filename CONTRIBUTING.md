@@ -19,10 +19,11 @@ We welcome contributions to the AI Workstation project! This guide will help you
 
 ```
 ai-workstation/
-├── stack-dev-alongside.yml    # Main Docker Swarm configuration
+├── stack-complete-with-opendeepwiki.yml  # Swarm stack, including Homepage
 ├── comfy-compose.yml          # ComfyUI GPU service
-├── traefik-dynamic.yml        # Dynamic Traefik routing
-├── navigation.html            # Mobile navigation interface
+├── traefik-dynamic.yml        # File-provider Traefik routes (ComfyUI)
+├── homepage/                  # Homepage dashboard config (port 8095)
+├── legacy/navigation.html     # Retired static navigation page (not served)
 ├── setup.sh / setup.ps1       # Deployment scripts
 ├── docs/                      # Documentation
 ├── .github/                   # GitHub workflows and templates
@@ -39,7 +40,7 @@ ai-workstation/
 
 ### Testing Changes
 1. **Test locally**: Ensure changes work in your environment
-2. **Test mobile**: Verify mobile navigation functionality
+2. **Test Homepage**: Open port 8095 and confirm new links render
 3. **Test different hardware**: Consider various GPU configurations
 4. **Document changes**: Update relevant documentation
 
@@ -50,7 +51,7 @@ ai-workstation/
 
 Example commit message:
 ```
-feat(navigation): Add service status indicators
+feat(homepage): Add a service to the dashboard
 
 - Implement real-time health checking
 - Add visual status indicators to service cards
@@ -100,11 +101,11 @@ Areas where contributions are welcomed:
 - Proper resource limits
 - Clear environment variable documentation
 
-### Mobile Interface
-- Maintain responsive design
-- Test on multiple devices
-- Ensure touch-friendly interactions
-- Follow accessibility guidelines
+### Homepage
+- Keep service edits in `homepage/services.yaml`
+- Preserve the dark slate theme (`theme: dark`, `color: slate`)
+- Do not commit secrets or mount the Docker socket into Homepage
+- Confirm port 8095 still reaches the dashboard
 
 ### Documentation
 - Keep README.md current

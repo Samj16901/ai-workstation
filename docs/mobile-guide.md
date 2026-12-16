@@ -1,6 +1,6 @@
-# Mobile Navigation Guide
+# Mobile Access
 
-The AI Workstation includes a responsive mobile navigation interface designed for iPhone and Android devices.
+Homepage on port 8095 is the dashboard for phones and desktops. The theme is dark slate.
 
 ## Accessing from Mobile
 
@@ -8,64 +8,52 @@ The AI Workstation includes a responsive mobile navigation interface designed fo
    - Windows: `ipconfig | findstr "IPv4"`
    - macOS/Linux: `ifconfig | grep inet`
 
-2. **On your mobile device**, navigate to:
+2. **Allow that host.** Homepage checks the `Host` header. Before you open the dashboard from a phone, include the address in `HOMEPAGE_ALLOWED_HOSTS` (comma-separated, no spaces) and redeploy:
+
+   ```bash
+   export HOMEPAGE_ALLOWED_HOSTS=localhost:8095,127.0.0.1:8095,[::1]:8095,YOUR_COMPUTER_IP:8095
+   docker stack deploy -c stack-complete-with-opendeepwiki.yml stack-dev
+   ```
+
+   On a trusted network you can set `HOMEPAGE_ALLOWED_HOSTS=*` instead.
+
+3. **On your mobile device**, navigate to:
+
    ```
    http://YOUR_COMPUTER_IP:8095
    ```
 
-3. **Bookmark the page** for quick access
+4. **Bookmark the page** or use "Add to Home Screen".
 
-## Features
+## Service links
 
-### Service Cards
-- **Visual indicators**: Each service shows online/offline status
-- **Touch-optimized**: Large touch targets for mobile interaction
-- **Service information**: Description and port numbers for each service
+Cards use the same names and descriptions as the old navigation page. The hrefs are `http://localhost:<port>`, which open on the workstation itself. From a phone, browse to `http://YOUR_IP:<port>` directly, or edit `homepage/services.yaml` and replace `localhost` with your LAN IP.
 
-### Quick Actions
-- **Check All Services**: Test connectivity to all running services
-- **Copy Base IP**: Copy your computer's IP address for sharing
-- **Open All Services**: Launch primary services in new tabs
-
-### Responsive Design
-- **Mobile-first**: Optimized for small screens
-- **Dark theme**: Easy on the eyes in low light
-- **Smooth animations**: Modern interface with touch feedback
-
-## Service Access
-
-From the navigation hub, you can access:
-
-| Service | Mobile URL Pattern | Purpose |
-|---------|-------------------|---------|
-| Open WebUI | `http://YOUR_IP:8081` | Chat with AI models |
-| ComfyUI | `http://YOUR_IP:8085` | Generate images |
-| Qdrant | `http://YOUR_IP:8084` | Vector database |
-| n8n | `http://YOUR_IP:8086` | Workflow automation |
-
-## Tips for Mobile Use
-
-1. **Add to Home Screen**: Most mobile browsers allow you to add the navigation page to your home screen for app-like access
-
-2. **Network Requirements**: Ensure your mobile device is on the same WiFi network as your computer
-
-3. **Service Status**: The navigation page automatically checks service health and displays status indicators
-
-4. **Portrait Mode**: The interface is optimized for portrait orientation but works in landscape too
+| Service | Group | Mobile URL Pattern | Purpose |
+|---------|-------|-------------------|---------|
+| Open WebUI | Primary | `http://YOUR_IP:8081` | Chat with AI models |
+| Qdrant | Primary | `http://YOUR_IP:8084` | Vector database |
+| Docling | Primary | `http://YOUR_IP:8087` | Document processing |
+| OpenDeepWiki | Knowledge | `http://YOUR_IP:8090` | Code knowledge base |
+| ComfyUI | GPU | `http://YOUR_IP:8085` | Generate images |
+| n8n | Utility | `http://YOUR_IP:8086` | Workflow automation |
+| Portainer | Utility | `http://YOUR_IP:8083` | Container management |
+| Dozzle | Utility | `http://YOUR_IP:8082` | Container logs |
+| Traefik Dashboard | Utility | `http://YOUR_IP:8091` | Proxy routes |
 
 ## Troubleshooting
 
+### Host validation failed
+- The address in the browser bar, including `:8095`, must be in `HOMEPAGE_ALLOWED_HOSTS`
+- Redeploy the stack after changing the variable
+- Homepage logs print the rejected host when `LOG_TARGETS=stdout`
+
 ### Cannot Connect
 - Verify both devices are on the same network
-- Check Windows Firewall settings
+- Check firewall settings
 - Ensure Docker services are running
 
-### Slow Loading
-- Check your WiFi signal strength
-- Some services may take time to start up
-- Use the "Check All Services" feature to verify status
-
 ### Service Unavailable
-- Individual services may be starting up
-- Check container logs using Dozzle (port 8082)
-- Restart services if needed through Portainer (port 8083)
+- Individual services may still be starting
+- Check container logs with Dozzle (port 8082)
+- Restart services through Portainer (port 8083)

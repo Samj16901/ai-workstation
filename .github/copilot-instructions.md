@@ -1,12 +1,12 @@
 # AI Workstation - Docker Swarm Hybrid Architecture ✅
 
-This project provides a comprehensive AI development environment using Docker Swarm with GPU-accelerated services. The stack includes Open WebUI with RAG capabilities, Ollama for LLM inference, ComfyUI for image generation, vector database, automation tools, and a mobile-responsive navigation interface.
+This project provides a comprehensive AI development environment using Docker Swarm with GPU-accelerated services. The stack includes Open WebUI with RAG capabilities, Ollama for LLM inference, ComfyUI for image generation, vector database, automation tools, and a Homepage dashboard on port 8095.
 
 ## ✅ Project Structure Scaffolded
 - Docker Swarm services for CPU workloads
 - Separate Docker Compose for GPU services (ComfyUI)
 - Traefik reverse proxy with port-based routing
-- Mobile navigation interface for iPhone/mobile access
+- Homepage dashboard (`homepage/`) on external port 8095
 - Comprehensive RAG pipeline with document processing
 
 ## ✅ Key Components Configured
@@ -17,14 +17,14 @@ This project provides a comprehensive AI development environment using Docker Sw
 - n8n: Workflow automation platform
 - Docling: Advanced document processing
 - Traefik: Reverse proxy and load balancer
-- Mobile Navigation: Responsive interface for mobile access
+- Homepage: Dark slate dashboard (gethomepage/homepage) on port 8095
 
 ## ✅ Development Guidelines Established
 - Use hybrid architecture: Swarm for CPU, Compose for GPU
 - Port allocation: 8081-8095 for main services
 - Environment variables for configuration override
 - Proper network isolation with overlay networks
-- Mobile-first responsive design for navigation
+- Homepage config in homepage/*.yaml; do not serve legacy/navigation.html
 
 ## ✅ GitHub Repository Ready
 - Complete documentation and setup scripts

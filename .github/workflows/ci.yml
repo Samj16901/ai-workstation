@@ -16,13 +16,63 @@ jobs:
     
     - name: Validate Docker Compose
       run: |
-        docker compose -f stack-dev-alongside.yml config > /dev/null
+        docker compose -f stack-complete-with-opendeepwiki.yml config > /dev/null
         docker compose -f comfy-compose.yml config > /dev/null
-        
-    - name: Validate Traefik Config
+
+    - name: Validate Homepage and Traefik config
       run: |
-        # Basic YAML validation
-        python -c "import yaml; yaml.safe_load(open('traefik-dynamic.yml'))"
+        python - <<'PY'
+        import pathlib
+        import yaml
+
+        files = [
+            "traefik-dynamic.yml",
+            "stack-complete-with-opendeepwiki.yml",
+            "homepage/settings.yaml",
+            "homepage/services.yaml",
+            "homepage/bookmarks.yaml",
+            "homepage/widgets.yaml",
+            "homepage/docker.yaml",
+            "homepage/kubernetes.yaml",
+            "homepage/proxmox.yaml",
+        ]
+        for name in files:
+            yaml.safe_load(pathlib.Path(name).read_text())
+            print("ok", name)
+
+        settings = yaml.safe_load(pathlib.Path("homepage/settings.yaml").read_text())
+        assert settings["theme"] == "dark", settings.get("theme")
+        assert settings["color"] == "slate", settings.get("color")
+
+        kubernetes = yaml.safe_load(pathlib.Path("homepage/kubernetes.yaml").read_text())
+        assert kubernetes["mode"] == "disabled"
+
+        expected = {
+            "Open WebUI": ("Primary", "http://localhost:8081"),
+            "Qdrant": ("Primary", "http://localhost:8084"),
+            "Docling": ("Primary", "http://localhost:8087"),
+            "OpenDeepWiki": ("Knowledge", "http://localhost:8090"),
+            "ComfyUI": ("GPU", "http://localhost:8085"),
+            "n8n": ("Utility", "http://localhost:8086"),
+            "Portainer": ("Utility", "http://localhost:8083"),
+            "Dozzle": ("Utility", "http://localhost:8082"),
+            "Traefik Dashboard": ("Utility", "http://localhost:8091"),
+        }
+        found = {}
+        for group in yaml.safe_load(pathlib.Path("homepage/services.yaml").read_text()):
+            for group_name, services in group.items():
+                for service in services:
+                    for service_name, spec in service.items():
+                        found[service_name] = (group_name, spec["href"], spec["description"])
+        missing = set(expected) - set(found)
+        extra = set(found) - set(expected)
+        assert not missing and not extra, (missing, extra)
+        for name, (group_name, href) in expected.items():
+            assert found[name][0] == group_name, name
+            assert found[name][1] == href, name
+            assert found[name][2].strip(), name
+        print("homepage services ok", len(found))
+        PY
         
     - name: HTML Validation
       uses: Cyb3r-Jak3/html5validator-action@v7.2.0
@@ -78,7 +128,7 @@ jobs:
     - name: Deploy Stack (without GPU services)
       run: |
         # Deploy only non-GPU services for testing
-        docker stack deploy -c stack-dev-alongside.yml stack-dev
+        docker stack deploy -c stack-complete-with-opendeepwiki.yml stack-dev
         
     - name: Wait for services
       run: |
@@ -90,13 +140,13 @@ jobs:
         docker service ls
         # Check if critical services are running
         docker service ps stack-dev_traefik
-        docker service ps stack-dev_open-webui
-        
-    - name: Test navigation page
+        docker service ps stack-dev_homepage
+
+    - name: Test Homepage dashboard
       run: |
-        # Wait for Traefik to be ready
-        timeout 60 bash -c 'until curl -f http://localhost:8095; do sleep 2; done'
-        curl -f http://localhost:8095 | grep "AI Workstation"
+        # Wait for Traefik to route entrypoint nav (8095) to Homepage.
+        timeout 90 bash -c 'until curl -fsS http://localhost:8095/api/healthcheck; do sleep 2; done'
+        curl -fsS http://localhost:8095 | grep "AI Workstation"
         
     - name: Cleanup
       if: always()

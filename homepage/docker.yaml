@@ -1,0 +1,9 @@
+---
+# Docker integration disabled. The Docker socket is not mounted.
+# Kube disables Docker the same way (kubernetes widgets instead of the socket).
+# For configuration options and examples, please see:
+# https://gethomepage.dev/configs/docker/
+
+# my-docker:
+#   host: 127.0.0.1
+#   port: 2375
